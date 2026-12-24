@@ -1,165 +1,141 @@
 <!DOCTYPE html>
-<html lang="es">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<html lang="es"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Feliz Navidad</title>
 <style>
-*{box-sizing:border-box;font-family:system-ui}
-body{margin:0;background:#0b1d2a;color:white;text-align:center;overflow-x:hidden}
-section{min-height:100vh;padding:30px 20px;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative}
-button{background:#e63946;color:white;border:0;padding:14px 22px;border-radius:999px;font-size:16px;margin:10px;cursor:pointer}
-h1{font-size:32px} p{opacity:.9;max-width:420px}
-#tree{font-size:180px;line-height:1;position:relative;cursor:pointer;user-select:none}
-.ornament{position:absolute;font-size:28px;transform:translate(-50%,-50%);pointer-events:none}
-.palette span{font-size:34px;margin:6px;cursor:pointer}
-.palette span.sel{outline:2px solid white;border-radius:50%}
-#snowCanvas{position:fixed;inset:0;pointer-events:none;z-index:5}
-#nameSnow{font-size:42px;font-weight:800;letter-spacing:2px;text-shadow:0 0 20px white}
-video{width:min(90vw,360px);border-radius:24px;transform:scaleX(-1);background:#000}
-.camWrap{position:relative}
-.hat{position:absolute;top:-35px;left:50%;transform:translateX(-50%);font-size:90px;z-index:2}
-.star{font-size:80px;cursor:pointer;animation:pulse 1.2s infinite}
-@keyframes pulse{50%{transform:scale(1.15)}}
-#wishMsg{display:none;font-size:22px}
-</style>
-</head>
-<body>
-<canvas id="snowCanvas"></canvas>
+*{box-sizing:border-box;font-family:system-ui}body{margin:0;background:#0b1d2a;color:#fff;text-align:center;overflow-x:hidden}
+.screen{display:none;min-height:100vh;padding:30px 20px;flex-direction:column;align-items:center;justify-content:center}
+.screen.active{display:flex}
+button{background:#e63946;color:#fff;border:0;padding:14px 24px;border-radius:999px;font-size:16px;margin:8px;cursor:pointer}
+.back{background:#ffffff22}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;max-width:420px;width:100%}
+.card{background:#ffffff14;border:1px solid #ffffff2a;border-radius:20px;padding:22px 10px;cursor:pointer}
+.card span{font-size:38px;display:block}.card b{display:block;margin-top:8px}
+.big{font-size:90px;cursor:pointer;user-select:none;transition:.2s}
+#snow{position:fixed;inset:0;pointer-events:none;z-index:5}
+.msg{font-size:20px;max-width:420px;line-height:1.5}
+video{width:min(90vw,340px);border-radius:24px;transform:scaleX(-1);background:#000}
+</style></head><body>
+<canvas id="snow"></canvas>
 
-<section>
-<h1>🎄 Decorá tu arbolito</h1>
-<p>Elegí una bolita y tocá el árbol donde la querés poner</p>
-<div class="palette" id="palette">
-<span class="sel">🔴</span><span>🟡</span><span>🔵</span><span>⭐</span><span>❤️</span><span>🎀</span>
+<div class="screen active" id="home">
+<div class="big">🎄</div><h1>Feliz Navidad, SU_NOMBRE</h1>
+<p>Te hice algo, no es gran cosa</p>
+<button onclick="show('menu')">Entrar →</button>
 </div>
-<div id="tree">🎄</div>
-<button onclick="go('s2')">Listo, seguir ↓</button>
-</section>
 
-<section id="s2">
-<h1>❄️ Nieve con tu nombre</h1>
-<div id="nameSnow">SU_NOMBRE</div>
-<p>Tocá la pantalla y mirá la nieve</p>
-<button onclick="burst()">Hacer nevar fuerte</button>
-<button onclick="go('s3')">Seguir ↓</button>
-</section>
+<div class="screen" id="menu">
+<h1>Elegí una 🎄</h1>
+<div class="grid">
+<div class="card" onclick="show('regalo')"><span>🎁</span><b>Un regalo para vos</b></div>
+<div class="card" onclick="show('deseo')"><span>🌠</span><b>Pedí un deseo</b></div>
+<div class="card" onclick="show('notocar')"><span>🚫</span><b>No toques este botón</b></div>
+<div class="card" onclick="show('bien')"><span>🎅</span><b>¿Te portaste bien?</b></div>
+<div class="card" onclick="show('fortuna')"><span>🔮</span><b>Fortuna navideña</b></div>
+<div class="card" onclick="show('vela')"><span>🕯️</span><b>Soplá la velita</b></div>
+<div class="card" onclick="show('detector')"><span>🤥</span><b>Detector de mentiras</b></div>
+<div class="card" onclick="show('espejo')"><span>🪞</span><b>Espejito navideño</b></div>
+</div></div>
 
-<section id="s3">
-<h1>📱 Agitalo</h1>
-<p>En el celular agitalo. En la compu mové el mouse rápido de un lado a otro o mantené apretado el espacio.</p>
-<button onclick="enableShake()">Activar sensor</button>
-<button onclick="burst()">Simular agitada</button>
-<button onclick="go('s4')">Seguir ↓</button>
-</section>
+<div class="screen" id="regalo"><h1>🎁 Un regalo para vos</h1><p>Atrapalo si podés</p>
+<div class="big" id="gift">🎁</div><p class="msg" id="giftMsg"></p>
+<button class="back" onclick="show('menu')">← Volver</button></div>
 
-<section id="s4">
-<h1>🎅 Papá Noel te está mirando</h1>
-<p>Activá la cámara y te pone el gorro</p>
-<div class="camWrap"><div class="hat">🎅</div><video id="video" autoplay playsinline></video></div>
-<button onclick="startCam()">Activar cámara</button>
-<button onclick="go('s5')">Seguir ↓</button>
-</section>
+<div class="screen" id="deseo"><h1>🌠 Pedí un deseo</h1><p>Cerrá los ojos, pedilo y tocá la estrella</p>
+<div class="big" onclick="wish()">⭐</div><p class="msg" id="wishMsg"></p>
+<button class="back" onclick="show('menu')">← Volver</button></div>
 
-<section id="s5">
-<h1>🌠 Pedí un deseo</h1>
-<p>Cerrá los ojos, pedí un deseo y tocá la estrella</p>
-<div class="star" onclick="wish()">⭐</div>
-<div id="wishMsg">
-<p>No sé qué pediste vos...<br>yo pedí que me respondas este mensaje 😉</p>
-<p>Feliz Navidad, SU_NOMBRE 🎄<br><small>De TU_NOMBRE</small></p>
-<a href="https://wa.me/?text=Pedí%20un%20deseo%20🌠" target="_blank"><button>Contarte mi deseo</button></a>
-</div>
-</section>
+<div class="screen" id="notocar"><h1>🚫</h1><p>En serio, no lo toques</p>
+<button style="background:red;font-size:22px;padding:24px 34px" onclick="noTouch()">NO TOCAR</button>
+<p class="msg" id="noMsg"></p><button class="back" onclick="show('menu')">← Volver</button></div>
+
+<div class="screen" id="bien"><h1>🎅 ¿Te portaste bien?</h1>
+<button onclick="checkList()">Que Papá Noel revise la lista</button>
+<p class="msg" id="bienMsg"></p><button class="back" onclick="show('menu')">← Volver</button></div>
+
+<div class="screen" id="fortuna"><h1>🔮 Fortuna navideña</h1>
+<div class="big" onclick="fortune()">🔮</div><p>Tocá la bola</p>
+<p class="msg" id="fortMsg"></p><button class="back" onclick="show('menu')">← Volver</button></div>
+
+<div class="screen" id="vela"><h1>🕯️ Soplá la velita</h1>
+<p>Soplá al micrófono o mantené apretada la vela</p>
+<div class="big" id="candle">🕯️</div>
+<button onclick="enableMic()">Activar micrófono</button>
+<p class="msg" id="velaMsg"></p><button class="back" onclick="show('menu')">← Volver</button></div>
+
+<div class="screen" id="detector"><h1>🤥 Detector de mentiras</h1>
+<p class="msg">¿Te gustó esta página?</p>
+<button onclick="lie(true)">Sí 😊</button><button onclick="lie(false)">No 🙄</button>
+<p class="msg" id="lieMsg"></p><button class="back" onclick="show('menu')">← Volver</button></div>
+
+<div class="screen" id="espejo"><h1>🪞 Espejito navideño</h1>
+<p>¿Quién es la más linda de esta Navidad?</p>
+<video id="video" autoplay playsinline></video>
+<button onclick="mirror()">Preguntarle al espejo</button>
+<p class="msg" id="mirrorMsg"></p><button class="back" onclick="show('menu')">← Volver</button></div>
 
 <script>
-function go(id){document.getElementById(id).scrollIntoView({behavior:'smooth'})}
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active');window.scrollTo(0,0)}
 
-// 1. Arbolito
-let selected='🔴';
-document.querySelectorAll('#palette span').forEach(s=>s.onclick=()=>{
-  document.querySelectorAll('#palette span').forEach(x=>x.classList.remove('sel'));
-  s.classList.add('sel'); selected=s.textContent;
-});
-const tree=document.getElementById('tree');
-tree.onclick=e=>{
-  const r=tree.getBoundingClientRect(), o=document.createElement('div');
-  o.className='ornament'; o.textContent=selected;
-  o.style.left=(e.clientX-r.left)+'px'; o.style.top=(e.clientY-r.top)+'px';
-  tree.appendChild(o);
+// Nieve
+const c=document.getElementById('snow'),x=c.getContext('2d');let W,H,f=[];
+function rs(){W=c.width=innerWidth;H=c.height=innerHeight}rs();addEventListener('resize',rs);
+function make(n){for(let i=0;i<n;i++)f.push({x:Math.random()*W,y:-10,r:Math.random()*3+1,s:Math.random()*2+1})}
+function burst(){make(160)}make(110);setInterval(()=>make(2),300);
+(function d(){x.clearRect(0,0,W,H);x.fillStyle='#fff';f.forEach(o=>{x.beginPath();x.arc(o.x,o.y,o.r,0,7);x.fill();o.y+=o.s});f=f.filter(o=>o.y<H+10);requestAnimationFrame(d)})();
+
+// Regalo que se escapa
+let tries=0;const gift=document.getElementById('gift');
+gift.onclick=()=>{tries++;
+ if(tries<5){gift.style.transform=`translate(${Math.random()*200-100}px,${Math.random()*160-80}px)`;
+ document.getElementById('giftMsg').textContent=['Ey, casi','Nope 😏','Otra vez','Bueno, una más'][tries-1];}
+ else{gift.textContent='💝';gift.style.transform='none';
+ document.getElementById('giftMsg').innerHTML='Ok, me rindo.<br>No había regalo, era la excusa para hablarte.<br>Feliz Navidad 🎄';burst();}
 };
 
-// 2 y 3. Nieve
-const c=document.getElementById('snowCanvas'),ctx=c.getContext('2d');
-let W,H,flakes=[];
-function resize(){W=c.width=innerWidth;H=c.height=innerHeight}
-resize();addEventListener('resize',resize);
-function make(n){for(let i=0;i<n;i++)flakes.push({x:Math.random()*W,y:-10,r:Math.random()*3+1,s:Math.random()*2+1})}
-function burst(){make(180)}
-make(120); setInterval(()=>make(2),300);
-(function draw(){
-  ctx.clearRect(0,0,W,H);ctx.fillStyle='white';
-  flakes.forEach(f=>{ctx.beginPath();ctx.arc(f.x,f.y,f.r,0,7);ctx.fill();f.y+=f.s;f.x+=Math.sin(f.y/30)});
-  flakes=flakes.filter(f=>f.y<H+10);
-  requestAnimationFrame(draw);
-})();
-addEventListener('click',e=>{for(let i=0;i<15;i++)flakes.push({x:e.clientX,y:e.clientY,r:2,s:1})});
+// Deseo
+function wish(){document.getElementById('wishMsg').innerHTML='No sé qué pediste vos...<br>yo pedí que me respondas este mensaje 😉';burst()}
 
-// 3. Agitar celular
-async function enableShake(){
-  if(typeof DeviceMotionEvent!=='undefined' && DeviceMotionEvent.requestPermission){
-    await DeviceMotionEvent.requestPermission();
-  }
-  let last=0;
-  addEventListener('devicemotion',e=>{
-    const a=e.accelerationIncludingGravity; if(!a) return;
-    const force=Math.abs(a.x)+Math.abs(a.y)+Math.abs(a.z);
-    if(force>45 && Date.now()-last>800){last=Date.now();burst();navigator.vibrate?.(100)}
-  });
-  alert('Listo, agitalo 📱 o mové el mouse rápido 🖱️');
+// No tocar
+function noTouch(){document.getElementById('noMsg').textContent='Sabía que lo ibas a tocar. Sos de las mías 😏';burst();navigator.vibrate?.(150)}
+
+// Te portaste bien
+function checkList(){const m=document.getElementById('bienMsg');m.textContent='Revisando la lista... 📜';
+ setTimeout(()=>m.textContent='Mmm, casi. Te falta salir conmigo para entrar en la lista buena 🎅',1600)}
+
+// Fortuna
+const fortunas=['Alguien está pensando en vos esta Navidad','Pronto vas a recibir un mensaje que te va a hacer sonreír','Tu próximo plan va a salir mejor de lo que esperás','Esta Navidad alguien te va a sorprender','La suerte te está buscando, dejate encontrar'];
+function fortune(){document.getElementById('fortMsg').textContent=fortunas[Math.floor(Math.random()*fortunas.length)];burst()}
+
+// Vela: mantener apretado
+let hold;
+const candle=document.getElementById('candle');
+function blowOut(){candle.textContent='💨';document.getElementById('velaMsg').textContent='Se apagó... y se prendieron las luces para vos ✨ Feliz Navidad';burst()}
+candle.addEventListener('pointerdown',()=>hold=setTimeout(blowOut,900));
+candle.addEventListener('pointerup',()=>clearTimeout(hold));
+
+// Vela: micrófono
+async function enableMic(){
+ try{const stream=await navigator.mediaDevices.getUserMedia({audio:true});
+ const ctx=new AudioContext(),src=ctx.createMediaStreamSource(stream),an=ctx.createAnalyser();
+ src.connect(an);const data=new Uint8Array(an.frequencyBinCount);
+ (function check(){an.getByteFrequencyData(data);
+  const vol=data.reduce((a,b)=>a+b)/data.length;
+  if(vol>45)blowOut();else requestAnimationFrame(check)})();
+ alert('Listo, soplá 🕯️');
+ }catch(e){alert('Sin micrófono. Mantené apretada la vela.')}
 }
 
-// 3. Agitar mouse en PC
-let lastX=null,lastDir=0,shakes=0,lastShakeTime=0;
-addEventListener('mousemove',e=>{
-  if(lastX===null){lastX=e.clientX;return}
-  const dx=e.clientX-lastX;
-  if(Math.abs(dx)>35){
-    const dir=Math.sign(dx);
-    if(dir!==lastDir && lastDir!==0){
-      shakes++;
-      if(shakes>=4){burst();shakes=0}
-    }
-    lastDir=dir; lastX=e.clientX; lastShakeTime=Date.now();
-  }
-  if(Date.now()-lastShakeTime>600) shakes=0;
-});
+// Detector
+function lie(yes){document.getElementById('lieMsg').textContent=yes?
+ 'Verdad ✅ Sabía. A mí también me gustás... digo, me gusta que te guste 😏':
+ 'MENTIRA DETECTADA 🚨 Intentalo de nuevo';if(yes)burst()}
 
-// 3. Espacio en PC
-let spaceInterval;
-addEventListener('keydown',e=>{
-  if(e.code==='Space' && !spaceInterval){
-    e.preventDefault(); burst();
-    spaceInterval=setInterval(burst,400);
-  }
-});
-addEventListener('keyup',e=>{
-  if(e.code==='Space'){clearInterval(spaceInterval);spaceInterval=null}
-});
-
-// 4. Cámara
-async function startCam(){
-  try{
-    const stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'}});
-    document.getElementById('video').srcObject=stream;
-  }catch(e){alert('No se pudo activar la cámara. Tiene que estar en HTTPS, como GitHub Pages.')}
+// Espejito
+async function mirror(){
+ try{const s=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'}});
+ document.getElementById('video').srcObject=s;
+ document.getElementById('mirrorMsg').textContent='El espejo dice: eras vos ✨';
+ }catch(e){document.getElementById('mirrorMsg').textContent='Eras vos, pero no quisiste prender la cámara 😏'}
 }
-
-// 5. Deseo
-function wish(){
-  document.getElementById('wishMsg').style.display='block';
-  burst(); navigator.vibrate?.([100,50,100]);
-}
-</script>
-</body>
-</html>
+</script></body></html>
