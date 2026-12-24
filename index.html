@@ -20,6 +20,9 @@ video{width:min(90vw,340px);border-radius:24px;transform:scaleX(-1);background:#
 @keyframes titila{from{opacity:.4;filter:brightness(.7)}to{opacity:1;filter:brightness(1.4)}}
 #carta{display:none;background:#fff8e7;color:#333;max-width:420px;width:100%;border-radius:16px;padding:24px;text-align:left;line-height:1.7;font-size:17px;box-shadow:0 10px 40px #0008;white-space:pre-wrap}
 #carta h3{text-align:center;margin-top:0}
+#linternaBox{position:relative;width:min(92vw,380px);height:360px;background:#122f45;border-radius:24px;overflow:hidden;touch-action:none}
+#mensajeOculto{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;font-size:24px;line-height:1.5}
+#linternaCanvas{position:absolute;inset:0;width:100%;height:100%}
 </style></head><body>
 <canvas id="snow"></canvas>
 
@@ -35,7 +38,7 @@ video{width:min(90vw,340px);border-radius:24px;transform:scaleX(-1);background:#
 <div class="card" onclick="show('regalo')"><span>🎁</span><b>Un regalo para vos</b></div>
 <div class="card" onclick="show('deseo')"><span>🌠</span><b>Pedí un deseo</b></div>
 <div class="card" onclick="show('bien')"><span>🎅</span><b>¿Te portaste bien?</b></div>
-<div class="card" onclick="show('vela')"><span>🕯️</span><b>Soplá la velita</b></div>
+<div class="card" onclick="show('linterna');iniciarLinterna()"><span>🔦</span><b>Linterna navideña</b></div>
 <div class="card" onclick="show('detector')"><span>🤥</span><b>Detector de mentiras</b></div>
 <div class="card" onclick="show('espejo')"><span>🪞</span><b>Espejito navideño</b></div>
 <div class="card wide" onclick="show('paravos')"><span>🎄</span><b>Para vos</b></div>
@@ -69,11 +72,20 @@ video{width:min(90vw,340px);border-radius:24px;transform:scaleX(-1);background:#
 <button onclick="checkList()">Que Papá Noel revise la lista</button>
 <p class="msg" id="bienMsg"></p><button class="back" onclick="show('menu')">← Volver</button></div>
 
-<div class="screen" id="vela"><h1>🕯️ Soplá la velita</h1>
-<p>Soplá al micrófono o mantené apretada la vela</p>
-<div class="big" id="candle">🕯️</div>
-<button onclick="enableMic()">Activar micrófono</button>
-<p class="msg" id="velaMsg"></p><button class="back" onclick="show('menu')">← Volver</button></div>
+<div class="screen" id="linterna">
+<h1>🔦 Linterna navideña</h1>
+<p>Está todo oscuro. Mové el dedo para alumbrar</p>
+<div id="linternaBox">
+<div id="mensajeOculto">
+<div style="font-size:60px">🎄✨</div>
+<p>Te estaba buscando...<br><b>y te encontré</b> 😏</p>
+<p style="font-size:17px">Feliz Navidad, SU_NOMBRE</p>
+</div>
+<canvas id="linternaCanvas"></canvas>
+</div>
+<button onclick="revelarLinterna()">Prender todas las luces 💡</button>
+<button class="back" onclick="show('menu')">← Volver</button>
+</div>
 
 <div class="screen" id="detector"><h1>🤥 Detector de mentiras</h1>
 <p class="msg">¿Te gustó esta página?</p>
@@ -121,6 +133,48 @@ function abrirCarta(){
   },28);
 }
 
+// Linterna
+let linternaLista=false;
+function iniciarLinterna(){
+  const canvas=document.getElementById('linternaCanvas');
+  const box=document.getElementById('linternaBox');
+  canvas.width=box.clientWidth;
+  canvas.height=box.clientHeight;
+  const ctx=canvas.getContext('2d');
+  ctx.fillStyle='#000';
+  ctx.fillRect(0,0,canvas.width,canvas.height);
+  ctx.fillStyle='#fff';
+  ctx.font='20px system-ui';
+  ctx.textAlign='center';
+  ctx.fillText('🔦 Tocá y mové acá',canvas.width/2,canvas.height/2);
+
+  if(linternaLista) return;
+  linternaLista=true;
+
+  function alumbrar(e){
+    const rect=canvas.getBoundingClientRect();
+    const px=(e.touches?e.touches[0].clientX:e.clientX)-rect.left;
+    const py=(e.touches?e.touches[0].clientY:e.clientY)-rect.top;
+    const ctx2=canvas.getContext('2d');
+    ctx2.globalCompositeOperation='destination-out';
+    const g=ctx2.createRadialGradient(px,py,0,px,py,95);
+    g.addColorStop(0,'rgba(0,0,0,1)');
+    g.addColorStop(1,'rgba(0,0,0,0)');
+    ctx2.fillStyle=g;
+    ctx2.beginPath();
+    ctx2.arc(px,py,95,0,Math.PI*2);
+    ctx2.fill();
+  }
+  canvas.addEventListener('pointerdown',alumbrar);
+  canvas.addEventListener('pointermove',e=>{if(e.buttons||e.pointerType==='touch')alumbrar(e)});
+  canvas.addEventListener('touchmove',e=>{e.preventDefault();alumbrar(e)},{passive:false});
+}
+function revelarLinterna(){
+  const canvas=document.getElementById('linternaCanvas');
+  canvas.getContext('2d').clearRect(0,0,canvas.width,canvas.height);
+  burst();
+}
+
 // Regalo
 let tries=0;const gift=document.getElementById('gift');
 gift.onclick=()=>{tries++;
@@ -132,20 +186,6 @@ gift.onclick=()=>{tries++;
 function wish(){document.getElementById('wishMsg').innerHTML='No sé qué pediste vos...<br>yo pedí que me respondas este mensaje 😉';burst()}
 function checkList(){const m=document.getElementById('bienMsg');m.textContent='Revisando la lista... 📜';
  setTimeout(()=>m.textContent='Mmm, casi. Te falta salir conmigo para entrar en la lista buena 🎅',1600)}
-let hold;const candle=document.getElementById('candle');
-function blowOut(){candle.textContent='💨';document.getElementById('velaMsg').textContent='Se apagó... y se prendieron las luces para vos ✨ Feliz Navidad';burst()}
-candle.addEventListener('pointerdown',()=>hold=setTimeout(blowOut,900));
-candle.addEventListener('pointerup',()=>clearTimeout(hold));
-async function enableMic(){
- try{const stream=await navigator.mediaDevices.getUserMedia({audio:true});
- const ctx=new AudioContext(),src=ctx.createMediaStreamSource(stream),an=ctx.createAnalyser();
- src.connect(an);const data=new Uint8Array(an.frequencyBinCount);
- (function check(){an.getByteFrequencyData(data);
-  const vol=data.reduce((a,b)=>a+b)/data.length;
-  if(vol>45)blowOut();else requestAnimationFrame(check)})();
- alert('Listo, soplá 🕯️');
- }catch(e){alert('Sin micrófono. Mantené apretada la vela.')}
-}
 function lie(yes){document.getElementById('lieMsg').textContent=yes?
  'Verdad ✅ Sabía. A mí también me gustás... digo, me gusta que te guste 😏':
  'MENTIRA DETECTADA 🚨 Intentalo de nuevo';if(yes)burst()}
