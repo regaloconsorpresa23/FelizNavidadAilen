@@ -16,15 +16,10 @@ button{background:#e63946;color:#fff;border:0;padding:14px 24px;border-radius:99
 #snow{position:fixed;inset:0;pointer-events:none;z-index:5}
 .msg{font-size:20px;max-width:420px;line-height:1.5;min-height:60px}
 video{width:min(90vw,340px);border-radius:24px;transform:scaleX(-1);background:#000}
-/* Arbolito A+B */
-.treeWrap{position:relative;width:280px;height:340px}
-#treeEmoji{font-size:260px;line-height:1;filter:grayscale(1) brightness(.45);transition:filter 1s}
-.bolita{position:absolute;font-size:34px;cursor:pointer;filter:grayscale(1) brightness(.6);transition:.4s;transform:translate(-50%,-50%);z-index:2}
-.bolita.on{filter:none;transform:translate(-50%,-50%) scale(1.25);text-shadow:0 0 18px #fff}
-#star{position:absolute;top:-8px;left:50%;transform:translateX(-50%);font-size:48px;filter:grayscale(1) brightness(.5);cursor:pointer;z-index:3;transition:.4s}
-#star.ready{filter:none;animation:pulse 1s infinite}
-@keyframes pulse{50%{transform:translateX(-50%) scale(1.25)}}
-#finalMsg{display:none;font-size:22px;line-height:1.6}
+.luces{font-size:26px;letter-spacing:8px;animation:titila 1s infinite alternate;margin:10px 0}
+@keyframes titila{from{opacity:.4;filter:brightness(.7)}to{opacity:1;filter:brightness(1.4)}}
+#carta{display:none;background:#fff8e7;color:#333;max-width:420px;width:100%;border-radius:16px;padding:24px;text-align:left;line-height:1.7;font-size:17px;box-shadow:0 10px 40px #0008;white-space:pre-wrap}
+#carta h3{text-align:center;margin-top:0}
 </style></head><body>
 <canvas id="snow"></canvas>
 
@@ -49,21 +44,18 @@ video{width:min(90vw,340px);border-radius:24px;transform:scaleX(-1);background:#
 </div></div>
 
 <div class="screen" id="paravos">
+<div class="luces">🔴🟡🔵🟣🩷🟢🔴🟡🔵</div>
 <h1>🎄 Para vos</h1>
-<p id="treeHint">Está apagado. Tocá las bolitas para prenderlo</p>
-<div class="treeWrap">
-<div id="star" onclick="finalStar()">⭐</div>
-<div id="treeEmoji">🎄</div>
-<div class="bolita" style="left:50%;top:28%" onclick="light(this,0)">🔴</div>
-<div class="bolita" style="left:35%;top:48%" onclick="light(this,1)">🟡</div>
-<div class="bolita" style="left:65%;top:48%" onclick="light(this,2)">🔵</div>
-<div class="bolita" style="left:38%;top:70%" onclick="light(this,3)">🟣</div>
-<div class="bolita" style="left:62%;top:70%" onclick="light(this,4)">🩷</div>
+<div style="font-size:170px;line-height:1">🎄</div>
+<p>Hay una carta colgando del arbolito</p>
+<div class="big" id="sobre" onclick="abrirCarta()">💌</div>
+<p id="tocaSobre">Tocá el sobre</p>
+<div id="carta">
+<h3>Para SU_NOMBRE 🎄</h3>
+<p id="textoCarta"></p>
+<p style="text-align:right">— TU_NOMBRE</p>
 </div>
-<p class="msg" id="treeMsg"></p>
-<div id="finalMsg">
-<p>Feliz Navidad, SU_NOMBRE 🎄<br>Me alegra haberte conocido este año.<br><small>— TU_NOMBRE</small></p>
-</div>
+<div class="luces">🔵🟡🔴🟢🩷🟣🔵🟡🔴</div>
 <button class="back" onclick="show('menu')">← Volver</button>
 </div>
 
@@ -114,33 +106,29 @@ function make(n){for(let i=0;i<n;i++)f.push({x:Math.random()*W,y:-10,r:Math.rand
 function burst(){make(160)}make(110);setInterval(()=>make(2),300);
 (function d(){x.clearRect(0,0,W,H);x.fillStyle='#fff';f.forEach(o=>{x.beginPath();x.arc(o.x,o.y,o.r,0,7);x.fill();o.y+=o.s});f=f.filter(o=>o.y<H+10);requestAnimationFrame(d)})();
 
-// Arbolito A+B
-const mensajes=[
-'Me gusta hablar con vos',
-'Tenés algo que me hace sonreír sin darme cuenta',
-'Me caés demasiado bien para el poco tiempo que nos conocemos',
-'Ojalá esto siga después de Navidad',
-'Ya casi... tocá la estrella ⭐'
-];
-let prendidas=0;
-function light(el,i){
- if(el.classList.contains('on'))return;
- el.classList.add('on'); prendidas++;
- document.getElementById('treeMsg').textContent=mensajes[i];
- const brillo=.45 + prendidas*.11;
- const gris=1 - prendidas*.2;
- document.getElementById('treeEmoji').style.filter=`grayscale(${gris}) brightness(${brillo})`;
- if(prendidas===5){
-   document.getElementById('star').classList.add('ready');
-   document.getElementById('treeHint').textContent='Ahora sí, tocá la estrella';
- }
-}
-function finalStar(){
- if(prendidas<5){document.getElementById('treeMsg').textContent='Primero prendé todas las bolitas 😏';return}
- document.getElementById('treeEmoji').style.filter='none';
- document.getElementById('finalMsg').style.display='block';
- document.getElementById('treeMsg').textContent='';
- burst(); navigator.vibrate?.([100,50,100]);
+// Carta larga
+const cartaTexto = `Sé que nos conocemos hace poco y capaz esto es medio inesperado, pero quería hacerte algo distinto para Navidad.
+
+Me gusta hablar con vos. Me gusta que con vos todo se siente fácil, sin forzar nada, y que siempre terminamos riéndonos por alguna boludez.
+
+No sé qué va a pasar después de las fiestas, pero ojalá sigamos hablando. Y si se da, me encantaría que nos veamos.
+
+Feliz Navidad. Espero que la pases hermoso, rodeada de la gente que querés.`;
+
+let cartaAbierta=false;
+function abrirCarta(){
+  if(cartaAbierta) return;
+  cartaAbierta=true;
+  document.getElementById('sobre').textContent='💖';
+  document.getElementById('tocaSobre').style.display='none';
+  document.getElementById('carta').style.display='block';
+  burst();
+  const p=document.getElementById('textoCarta');
+  let i=0;
+  const escribir=setInterval(()=>{
+    p.textContent=cartaTexto.slice(0,++i);
+    if(i>=cartaTexto.length) clearInterval(escribir);
+  },28);
 }
 
 // Regalo
