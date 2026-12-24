@@ -34,9 +34,7 @@ video{width:min(90vw,340px);border-radius:24px;transform:scaleX(-1);background:#
 <div class="grid">
 <div class="card" onclick="show('regalo')"><span>🎁</span><b>Un regalo para vos</b></div>
 <div class="card" onclick="show('deseo')"><span>🌠</span><b>Pedí un deseo</b></div>
-<div class="card" onclick="show('notocar')"><span>🚫</span><b>No toques este botón</b></div>
 <div class="card" onclick="show('bien')"><span>🎅</span><b>¿Te portaste bien?</b></div>
-<div class="card" onclick="show('fortuna')"><span>🔮</span><b>Fortuna navideña</b></div>
 <div class="card" onclick="show('vela')"><span>🕯️</span><b>Soplá la velita</b></div>
 <div class="card" onclick="show('detector')"><span>🤥</span><b>Detector de mentiras</b></div>
 <div class="card" onclick="show('espejo')"><span>🪞</span><b>Espejito navideño</b></div>
@@ -67,17 +65,9 @@ video{width:min(90vw,340px);border-radius:24px;transform:scaleX(-1);background:#
 <div class="big" onclick="wish()">⭐</div><p class="msg" id="wishMsg"></p>
 <button class="back" onclick="show('menu')">← Volver</button></div>
 
-<div class="screen" id="notocar"><h1>🚫</h1><p>En serio, no lo toques</p>
-<button style="background:red;font-size:22px;padding:24px 34px" onclick="noTouch()">NO TOCAR</button>
-<p class="msg" id="noMsg"></p><button class="back" onclick="show('menu')">← Volver</button></div>
-
 <div class="screen" id="bien"><h1>🎅 ¿Te portaste bien?</h1>
 <button onclick="checkList()">Que Papá Noel revise la lista</button>
 <p class="msg" id="bienMsg"></p><button class="back" onclick="show('menu')">← Volver</button></div>
-
-<div class="screen" id="fortuna"><h1>🔮 Fortuna navideña</h1>
-<div class="big" onclick="fortune()">🔮</div><p>Tocá la bola</p>
-<p class="msg" id="fortMsg"></p><button class="back" onclick="show('menu')">← Volver</button></div>
 
 <div class="screen" id="vela"><h1>🕯️ Soplá la velita</h1>
 <p>Soplá al micrófono o mantené apretada la vela</p>
@@ -140,11 +130,8 @@ gift.onclick=()=>{tries++;
  document.getElementById('giftMsg').innerHTML='Ok, me rindo.<br>No había regalo, era la excusa para hablarte.<br>Feliz Navidad 🎄';burst();}
 };
 function wish(){document.getElementById('wishMsg').innerHTML='No sé qué pediste vos...<br>yo pedí que me respondas este mensaje 😉';burst()}
-function noTouch(){document.getElementById('noMsg').textContent='Sabía que lo ibas a tocar. Sos de las mías 😏';burst();navigator.vibrate?.(150)}
 function checkList(){const m=document.getElementById('bienMsg');m.textContent='Revisando la lista... 📜';
  setTimeout(()=>m.textContent='Mmm, casi. Te falta salir conmigo para entrar en la lista buena 🎅',1600)}
-const fortunas=['Alguien está pensando en vos esta Navidad','Pronto vas a recibir un mensaje que te va a hacer sonreír','Tu próximo plan va a salir mejor de lo que esperás','Esta Navidad alguien te va a sorprender','La suerte te está buscando, dejate encontrar'];
-function fortune(){document.getElementById('fortMsg').textContent=fortunas[Math.floor(Math.random()*fortunas.length)];burst()}
 let hold;const candle=document.getElementById('candle');
 function blowOut(){candle.textContent='💨';document.getElementById('velaMsg').textContent='Se apagó... y se prendieron las luces para vos ✨ Feliz Navidad';burst()}
 candle.addEventListener('pointerdown',()=>hold=setTimeout(blowOut,900));
