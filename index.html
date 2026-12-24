@@ -23,13 +23,20 @@ video{width:min(90vw,340px);border-radius:24px;transform:scaleX(-1);background:#
 #linternaBox{position:relative;width:min(92vw,380px);height:360px;background:#122f45;border-radius:24px;overflow:hidden;touch-action:none}
 #mensajeOculto{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;font-size:24px;line-height:1.5}
 #linternaCanvas{position:absolute;inset:0;width:100%;height:100%}
+#btnMusica{position:fixed;top:14px;right:14px;z-index:20;width:48px;height:48px;padding:0;border-radius:50%;background:#ffffff22;font-size:22px;display:none}
 </style></head><body>
 <canvas id="snow"></canvas>
+
+<!-- Canción: subí el archivo como cancion.mp3 junto al index.html -->
+<audio id="musica" loop preload="auto">
+<source src="cancion.mp3" type="audio/mpeg">
+</audio>
+<button id="btnMusica" onclick="toggleMusica()">🔊</button>
 
 <div class="screen active" id="home">
 <div class="big">🎄</div><h1>Feliz Navidad, SU_NOMBRE</h1>
 <p>Te hice algo, no es gran cosa</p>
-<button onclick="show('menu')">Entrar →</button>
+<button onclick="entrar()">Entrar →</button>
 </div>
 
 <div class="screen" id="menu">
@@ -101,6 +108,20 @@ video{width:min(90vw,340px);border-radius:24px;transform:scaleX(-1);background:#
 <script>
 function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active');window.scrollTo(0,0)}
 
+// Música desde el menú
+const musica=document.getElementById('musica');
+musica.volume=0.35;
+function entrar(){
+  show('menu');
+  document.getElementById('btnMusica').style.display='block';
+  musica.play().catch(()=>{});
+}
+function toggleMusica(){
+  const btn=document.getElementById('btnMusica');
+  if(musica.paused){musica.play();btn.textContent='🔊';}
+  else{musica.pause();btn.textContent='🔇';}
+}
+
 // Nieve
 const c=document.getElementById('snow'),x=c.getContext('2d');let W,H,f=[];
 function rs(){W=c.width=innerWidth;H=c.height=innerHeight}rs();addEventListener('resize',rs);
@@ -141,16 +162,15 @@ function iniciarLinterna(){
   canvas.width=box.clientWidth;
   canvas.height=box.clientHeight;
   const ctx=canvas.getContext('2d');
+  ctx.globalCompositeOperation='source-over';
   ctx.fillStyle='#000';
   ctx.fillRect(0,0,canvas.width,canvas.height);
   ctx.fillStyle='#fff';
   ctx.font='20px system-ui';
   ctx.textAlign='center';
   ctx.fillText('🔦 Tocá y mové acá',canvas.width/2,canvas.height/2);
-
   if(linternaLista) return;
   linternaLista=true;
-
   function alumbrar(e){
     const rect=canvas.getBoundingClientRect();
     const px=(e.touches?e.touches[0].clientX:e.clientX)-rect.left;
