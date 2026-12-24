@@ -11,10 +11,20 @@ button{background:#e63946;color:#fff;border:0;padding:14px 24px;border-radius:99
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;max-width:420px;width:100%}
 .card{background:#ffffff14;border:1px solid #ffffff2a;border-radius:20px;padding:22px 10px;cursor:pointer}
 .card span{font-size:38px;display:block}.card b{display:block;margin-top:8px}
+.card.wide{grid-column:1/-1;background:#e6394633;border-color:#e63946}
 .big{font-size:90px;cursor:pointer;user-select:none;transition:.2s}
 #snow{position:fixed;inset:0;pointer-events:none;z-index:5}
-.msg{font-size:20px;max-width:420px;line-height:1.5}
+.msg{font-size:20px;max-width:420px;line-height:1.5;min-height:60px}
 video{width:min(90vw,340px);border-radius:24px;transform:scaleX(-1);background:#000}
+/* Arbolito A+B */
+.treeWrap{position:relative;width:280px;height:340px}
+#treeEmoji{font-size:260px;line-height:1;filter:grayscale(1) brightness(.45);transition:filter 1s}
+.bolita{position:absolute;font-size:34px;cursor:pointer;filter:grayscale(1) brightness(.6);transition:.4s;transform:translate(-50%,-50%);z-index:2}
+.bolita.on{filter:none;transform:translate(-50%,-50%) scale(1.25);text-shadow:0 0 18px #fff}
+#star{position:absolute;top:-8px;left:50%;transform:translateX(-50%);font-size:48px;filter:grayscale(1) brightness(.5);cursor:pointer;z-index:3;transition:.4s}
+#star.ready{filter:none;animation:pulse 1s infinite}
+@keyframes pulse{50%{transform:translateX(-50%) scale(1.25)}}
+#finalMsg{display:none;font-size:22px;line-height:1.6}
 </style></head><body>
 <canvas id="snow"></canvas>
 
@@ -35,7 +45,27 @@ video{width:min(90vw,340px);border-radius:24px;transform:scaleX(-1);background:#
 <div class="card" onclick="show('vela')"><span>🕯️</span><b>Soplá la velita</b></div>
 <div class="card" onclick="show('detector')"><span>🤥</span><b>Detector de mentiras</b></div>
 <div class="card" onclick="show('espejo')"><span>🪞</span><b>Espejito navideño</b></div>
+<div class="card wide" onclick="show('paravos')"><span>🎄</span><b>Para vos</b></div>
 </div></div>
+
+<div class="screen" id="paravos">
+<h1>🎄 Para vos</h1>
+<p id="treeHint">Está apagado. Tocá las bolitas para prenderlo</p>
+<div class="treeWrap">
+<div id="star" onclick="finalStar()">⭐</div>
+<div id="treeEmoji">🎄</div>
+<div class="bolita" style="left:50%;top:28%" onclick="light(this,0)">🔴</div>
+<div class="bolita" style="left:35%;top:48%" onclick="light(this,1)">🟡</div>
+<div class="bolita" style="left:65%;top:48%" onclick="light(this,2)">🔵</div>
+<div class="bolita" style="left:38%;top:70%" onclick="light(this,3)">🟣</div>
+<div class="bolita" style="left:62%;top:70%" onclick="light(this,4)">🩷</div>
+</div>
+<p class="msg" id="treeMsg"></p>
+<div id="finalMsg">
+<p>Feliz Navidad, SU_NOMBRE 🎄<br>Me alegra haberte conocido este año.<br><small>— TU_NOMBRE</small></p>
+</div>
+<button class="back" onclick="show('menu')">← Volver</button>
+</div>
 
 <div class="screen" id="regalo"><h1>🎁 Un regalo para vos</h1><p>Atrapalo si podés</p>
 <div class="big" id="gift">🎁</div><p class="msg" id="giftMsg"></p>
@@ -84,7 +114,36 @@ function make(n){for(let i=0;i<n;i++)f.push({x:Math.random()*W,y:-10,r:Math.rand
 function burst(){make(160)}make(110);setInterval(()=>make(2),300);
 (function d(){x.clearRect(0,0,W,H);x.fillStyle='#fff';f.forEach(o=>{x.beginPath();x.arc(o.x,o.y,o.r,0,7);x.fill();o.y+=o.s});f=f.filter(o=>o.y<H+10);requestAnimationFrame(d)})();
 
-// Regalo que se escapa
+// Arbolito A+B
+const mensajes=[
+'Me gusta hablar con vos',
+'Tenés algo que me hace sonreír sin darme cuenta',
+'Me caés demasiado bien para el poco tiempo que nos conocemos',
+'Ojalá esto siga después de Navidad',
+'Ya casi... tocá la estrella ⭐'
+];
+let prendidas=0;
+function light(el,i){
+ if(el.classList.contains('on'))return;
+ el.classList.add('on'); prendidas++;
+ document.getElementById('treeMsg').textContent=mensajes[i];
+ const brillo=.45 + prendidas*.11;
+ const gris=1 - prendidas*.2;
+ document.getElementById('treeEmoji').style.filter=`grayscale(${gris}) brightness(${brillo})`;
+ if(prendidas===5){
+   document.getElementById('star').classList.add('ready');
+   document.getElementById('treeHint').textContent='Ahora sí, tocá la estrella';
+ }
+}
+function finalStar(){
+ if(prendidas<5){document.getElementById('treeMsg').textContent='Primero prendé todas las bolitas 😏';return}
+ document.getElementById('treeEmoji').style.filter='none';
+ document.getElementById('finalMsg').style.display='block';
+ document.getElementById('treeMsg').textContent='';
+ burst(); navigator.vibrate?.([100,50,100]);
+}
+
+// Regalo
 let tries=0;const gift=document.getElementById('gift');
 gift.onclick=()=>{tries++;
  if(tries<5){gift.style.transform=`translate(${Math.random()*200-100}px,${Math.random()*160-80}px)`;
@@ -92,29 +151,16 @@ gift.onclick=()=>{tries++;
  else{gift.textContent='💝';gift.style.transform='none';
  document.getElementById('giftMsg').innerHTML='Ok, me rindo.<br>No había regalo, era la excusa para hablarte.<br>Feliz Navidad 🎄';burst();}
 };
-
-// Deseo
 function wish(){document.getElementById('wishMsg').innerHTML='No sé qué pediste vos...<br>yo pedí que me respondas este mensaje 😉';burst()}
-
-// No tocar
 function noTouch(){document.getElementById('noMsg').textContent='Sabía que lo ibas a tocar. Sos de las mías 😏';burst();navigator.vibrate?.(150)}
-
-// Te portaste bien
 function checkList(){const m=document.getElementById('bienMsg');m.textContent='Revisando la lista... 📜';
  setTimeout(()=>m.textContent='Mmm, casi. Te falta salir conmigo para entrar en la lista buena 🎅',1600)}
-
-// Fortuna
 const fortunas=['Alguien está pensando en vos esta Navidad','Pronto vas a recibir un mensaje que te va a hacer sonreír','Tu próximo plan va a salir mejor de lo que esperás','Esta Navidad alguien te va a sorprender','La suerte te está buscando, dejate encontrar'];
 function fortune(){document.getElementById('fortMsg').textContent=fortunas[Math.floor(Math.random()*fortunas.length)];burst()}
-
-// Vela: mantener apretado
-let hold;
-const candle=document.getElementById('candle');
+let hold;const candle=document.getElementById('candle');
 function blowOut(){candle.textContent='💨';document.getElementById('velaMsg').textContent='Se apagó... y se prendieron las luces para vos ✨ Feliz Navidad';burst()}
 candle.addEventListener('pointerdown',()=>hold=setTimeout(blowOut,900));
 candle.addEventListener('pointerup',()=>clearTimeout(hold));
-
-// Vela: micrófono
 async function enableMic(){
  try{const stream=await navigator.mediaDevices.getUserMedia({audio:true});
  const ctx=new AudioContext(),src=ctx.createMediaStreamSource(stream),an=ctx.createAnalyser();
@@ -125,13 +171,9 @@ async function enableMic(){
  alert('Listo, soplá 🕯️');
  }catch(e){alert('Sin micrófono. Mantené apretada la vela.')}
 }
-
-// Detector
 function lie(yes){document.getElementById('lieMsg').textContent=yes?
  'Verdad ✅ Sabía. A mí también me gustás... digo, me gusta que te guste 😏':
  'MENTIRA DETECTADA 🚨 Intentalo de nuevo';if(yes)burst()}
-
-// Espejito
 async function mirror(){
  try{const s=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'}});
  document.getElementById('video').srcObject=s;
