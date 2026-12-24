@@ -29,7 +29,7 @@ video{width:min(90vw,340px);border-radius:24px;transform:scaleX(-1);background:#
 
 <!-- Canción: subí el archivo como cancion.mp3 junto al index.html -->
 <audio id="musica" loop preload="auto">
-<source src="cancion.mp3" type="audio/mpeg">
+<source src="navidad.mp3" type="audio/mpeg">
 </audio>
 <button id="btnMusica" onclick="toggleMusica()">🔊</button>
 
@@ -59,7 +59,7 @@ video{width:min(90vw,340px);border-radius:24px;transform:scaleX(-1);background:#
 <div class="big" id="sobre" onclick="abrirCarta()">💌</div>
 <p id="tocaSobre">Tocá el sobre</p>
 <div id="carta">
-<h3>Para SU_NOMBRE 🎄</h3>
+<h3>Para Ailen 🎄</h3>
 <p id="textoCarta"></p>
 <p style="text-align:right">— TU_NOMBRE</p>
 </div>
@@ -86,7 +86,7 @@ video{width:min(90vw,340px);border-radius:24px;transform:scaleX(-1);background:#
 <div id="mensajeOculto">
 <div style="font-size:60px">🎄✨</div>
 <p>Te estaba buscando...<br><b>y te encontré</b> 😏</p>
-<p style="font-size:17px">Feliz Navidad, SU_NOMBRE</p>
+<p style="font-size:17px">Feliz Navidad, Ailen</p>
 </div>
 <canvas id="linternaCanvas"></canvas>
 </div>
@@ -201,9 +201,9 @@ gift.onclick=()=>{tries++;
  if(tries<5){gift.style.transform=`translate(${Math.random()*200-100}px,${Math.random()*160-80}px)`;
  document.getElementById('giftMsg').textContent=['Ey, casi','Nope 😏','Otra vez','Bueno, una más'][tries-1];}
  else{gift.textContent='💝';gift.style.transform='none';
- document.getElementById('giftMsg').innerHTML='Ok, me rindo.<br>No había regalo, era la excusa para hablarte.<br>Feliz Navidad 🎄';burst();}
+ document.getElementById('giftMsg').innerHTML='Ok, me rindo.<br>No había regalo, el regalo es tu hermosa sonrisa.<br>Feliz Navidad 🎄';burst();}
 };
-function wish(){document.getElementById('wishMsg').innerHTML='No sé qué pediste vos...<br>yo pedí que me respondas este mensaje 😉';burst()}
+function wish(){document.getElementById('wishMsg').innerHTML='No sé qué pediste vos...<br>yo pedí que siempre seas feliz 😉';burst()}
 function checkList(){const m=document.getElementById('bienMsg');m.textContent='Revisando la lista... 📜';
  setTimeout(()=>m.textContent='Mmm, casi. Te falta salir conmigo para entrar en la lista buena 🎅',1600)}
 function lie(yes){document.getElementById('lieMsg').textContent=yes?
